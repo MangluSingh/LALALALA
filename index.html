@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Little Star Arcade ♡</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;700;800&display=swap');
+:root{--pink:#efa5c7;--purple:#a88bd4;--dark:#655477;--cream:#fff8f5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#e9dcf4;font-family:Nunito,sans-serif;color:var(--dark);display:flex;align-items:center;justify-content:center;padding:12px}
+.shell{width:min(1050px,100%);background:var(--cream);border:4px solid white;border-radius:22px;padding:15px;box-shadow:0 15px 45px #78638d33}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:5px 5px 15px}
+.logo{font-family:'Press Start 2P',monospace;font-size:12px;line-height:1.8;color:#a47fc9}
+.top-actions{display:flex;gap:8px;align-items:center}
+button{font-family:Nunito,sans-serif;font-weight:800;cursor:pointer;border:0;border-radius:11px;padding:11px 16px;color:white;background:#e99abd;transition:.2s;touch-action:manipulation}
+button:hover{transform:translateY(-2px);filter:brightness(.96)}
+button:active{transform:scale(.96)}
+.purple{background:#a48ed2}
+.small{font-size:12px;padding:9px 12px}
+.game-area{position:relative;overflow:hidden;border:4px solid white;border-radius:15px;background:#c5b3ec}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:#483c686f;backdrop-filter:blur(5px);z-index:5}
+.hidden{display:none!important}
+.panel{width:min(440px,100%);max-height:95%;overflow:auto;padding:23px;text-align:center;background:#fff9f5;border:4px solid white;border-radius:19px;box-shadow:0 10px 30px #41325344;animation:pop .3s ease}
+.panel h2{font-family:'Press Start 2P',monospace;font-size:16px;line-height:1.9;color:#b77daf;margin:8px 0 12px}
+.panel p{font-size:14px;line-height:1.8;margin-bottom:16px}
+.emoji{font-size:45px;margin:8px}
+.game-choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#f8e5f0;color:#775c88;padding:12px;margin:9px 0;border:2px solid transparent}
+.game-choice:hover{background:#f4d9e9;border-color:white}
+.game-choice .picture{font-size:35px;min-width:48px;text-align:center}
+.game-choice strong{display:block;font-size:15px}
+.game-choice small{font-size:11px;font-weight:700}
+.hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 4px;font-weight:800;font-size:13px}
+.hud span{color:#c46d9e}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px 3px}
+.control-group{display:flex;gap:10px}
+.control{width:58px;height:48px;font-size:22px;background:#e9dcf5;color:#8669ae;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.jump{background:#e99abd;color:white;width:85px;font-size:15px}
+.hint{font-size:11px;color:#a28aab;text-align:center;padding:10px 0 2px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:600px){body{padding:4px;align-items:flex-start}.shell{padding:9px;border-radius:14px}.logo{font-size:10px}.panel{padding:15px}.panel h2{font-size:13px}.controls{padding-top:9px}.control{width:62px;height:52px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<div class="logo">LITTLE STAR<br>ARCADE ♡</div>
+<div class="top-actions">
+<button class="small purple" id="soundBtn" onclick="toggleSound()">🔊 SOUND</button>
+<button class="small" onclick="goHome()">⌂ MENU</button>
+</div>
+</header>
+
+<div class="hud" id="hud">
+<div id="gameName">🌷 Choose your adventure</div>
+<div id="scoreDisplay">⭐ <span id="score">0</span></div>
+<div id="extraDisplay">💗 Have fun!</div>
+</div>
+
+<div class="game-area">
+<canvas id="game" width="960" height="540"></canvas>
+
+<div class="overlay" id="menu">
+<div class="panel">
+<div class="emoji">🌸✨🐰</div>
+<h2>WELCOME TO<br>STAR ARCADE</h2>
+<p>A tiny collection of happy little adventures. Pick whichever world you want to explore....<br><br><b>Made with lots and lotsss of loveee. ♡</b></p>
+
+<button class="game-choice" onclick="startBunny()">
+<div class="picture">🐰</div><div><strong>01. BUNNY'S HEART HUNT</strong><small>Catch hearts, collect stars and...... dodgee clouds!!!</small></div><span>→</span>
+</button>
+<button class="game-choice" onclick="startValley()">
+<div class="picture">🌷</div><div><strong>02. LITTLE STAR VALLEY</strong><small>Jump through a magical pixel-art world!</small></div><span>→</span>
+</button>
+<button class="game-choice" onclick="startMemory()">
+<div class="picture">🧠</div><div><strong>03. STAR MEMORY MATCH</strong><small>Flip cards, find all 8 matching pairs and beat your move record!</small></div><span>→</span>
+</button>
+<button class="game-choice" onclick="startBubbles()">
+<div class="picture">🫧</div><div><strong>04. BUBBLE POP PARTY</strong><small>Pop floating bubbles, chase combos and reach a new high score!</small></div><span>→</span>
+</button>
+<p style="font-size:11px;margin-top:12px">💗💗💗 Choose whichever game u like.. 💗💗💗</p>
+</div>
+</div>
+
+<div class="overlay hidden" id="pause">
+<div class="panel"><div class="emoji">☁️</div><h2>TAKE A BREAK</h2><p>Your adventure will be waiting for you.</p><button onclick="resume()">CONTINUE ♡</button><br><br><button class="purple" onclick="goHome()">BACK TO MENU</button></div>
+</div>
+
+<div class="overlay hidden" id="over">
+<div class="panel"><div class="emoji">🌸</div><h2 id="overTitle">NICE TRY!</h2><p id="overText"></p><button onclick="restartCurrent()">PLAY AGAIN ↻</button><br><br><button class="purple" onclick="goHome()">GAME MENU</button></div>
+</div>
+
+<div class="overlay hidden" id="gift">
+<div class="panel">
+<div class="emoji">💌🌙</div><h2>A LITTLE GIFT</h2>
+<p>Hey, you.<br><br>I made this tiny corner of the internet just so you could have something fun to play whenever you wanted....<br><br>I just wanted to do something special for you today.<br><br>Story only was not the only thing that made my mind to settle down soo here we goooo...<br><br>I hope this made you smile...<br><br><b>yeahahahahaha. ♡</b></p>
+<button onclick="goHome()">BACK TO ARCADE ✨</button>
+</div>
+</div>
+</div>
+
+<div class="controls" id="controls">
+<div class="control-group"><button class="control" id="left">◀</button><button class="control" id="right">▶</button></div>
+<button class="control jump" id="action">JUMP ↑</button>
+</div>
+<div class="hint" id="hint">Pick a game to begin your adventure ♡</div>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const W=960,H=540;
+let mode="menu",playing=false,paused=false,sound=true,audio=null;
+let score=0,time=45,elapsed=0,lastTime=0,animation=0;
+const keys={left:false,right:false,jump:false};
+let objects=[],particles=[],clouds=[];
+
+function show(id){
+document.querySelectorAll(".overlay").forEach(e=>e.classList.add("hidden"));
+if(id)document.getElementById(id).classList.remove("hidden");
+}
+function updateHUD(name,extra){
+document.getElementById("gameName").textContent=name;
+document.getElementById("score").textContent=score;
+document.getElementById("extraDisplay").textContent=extra;
+}
+function toggleSound(){
+sound=!sound;
+document.getElementById("soundBtn").textContent=sound?"🔊 SOUND":"🔇 SOUND";
+if(sound)initSound();
+}
+function initSound(){
+if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+if(audio.state==="suspended")audio.resume();
+}
+function beep(freq=600,duration=.12,type="sine",volume=.06){
+if(!sound||!audio)return;
+const osc=audio.createOscillator(),gain=audio.createGain();
+osc.type=type;osc.frequency.value=freq;
+gain.gain.setValueAtTime(volume,audio.currentTime);
+gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+osc.connect(gain);gain.connect(audio.destination);
+osc.start();osc.stop(audio.currentTime+duration);
+}
+function sparkleSound(){beep(660,.12);setTimeout(()=>beep(880,.15),80)}
+function resetControls(){keys.left=false;keys.right=false;keys.jump=false}
+
+function background(night=false){
+let g=ctx.createLinearGradient(0,0,0,H);
+if(night){g.addColorStop(0,"#7775b2");g.addColorStop(1,"#d7b6dc")}
+else{g.addColorStop(0,"#b4b5e7");g.addColorStop(1,"#f8cce0")}
+ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#fff0c4";ctx.beginPath();ctx.arc(770,110,48,0,Math.PI*2);ctx.fill();
+for(let i=0;i<8;i++){
+ctx.fillStyle=night?"#8a80b4":"#a69ac9";
+ctx.beginPath();ctx.moveTo(i*170-70,450);ctx.lineTo(i*170+40,250+(i%3)*35);ctx.lineTo(i*170+160,450);ctx.fill();
+}
+for(let i=0;i<9;i++)drawCloud((i*135+elapsed*9)%1100-60,80+(i%4)*65,.8);
+ctx.fillStyle=night?"#aa91c4":"#a8c7a8";
+ctx.beginPath();ctx.ellipse(200,495,300,100,0,0,Math.PI*2);ctx.fill();
+ctx.beginPath();ctx.ellipse(800,500,350,100,0,0,Math.PI*2);ctx.fill();
+}
+function drawCloud(x,y,s=1){
+ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle="#fff7fb";
+ctx.fillRect(-25,0,55,17);ctx.fillRect(-15,-12,35,18);ctx.fillRect(10,-6,28,15);ctx.restore();
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+
+function burst(x,y,symbol="✨",amount=9){
+for(let i=0;i<amount;i++)particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:35,symbol});
+}
+function updateParticles(){
+particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.life--});
+particles=particles.filter(p=>p.life>0);
+}
+function drawParticles(){
+particles.forEach(p=>{ctx.globalAlpha=p.life/35;ctx.font="20px Arial";ctx.fillText(p.symbol,p.x,p.y)});
+ctx.globalAlpha=1;
+}
+
+// BUNNY'S HEART HUNT
+let bunny={x:120,y:400,vx:0,vy:0},bunnyObjects=[];
+function startBunny(){
+mode="bunny";playing=true;paused=false;score=0;time=45;elapsed=0;
+bunny={x:120,y:400,vx:0,vy:0};bunnyObjects=[];particles=[];
+show(null);updateHUD("🐰 Bunny's Heart Hunt","💗 45 seconds");
+document.getElementById("hint").textContent="Move with ◀ ▶ and jump with ↑";
+}
+function updateBunny(dt){
+elapsed+=dt;time-=dt;
+if(time<=0){time=0;endGame("TIME'S UP!","You collected "+score+" lovely points! ♡");return}
+if(keys.left)bunny.vx=-4;else if(keys.right)bunny.vx=4;else bunny.vx*=.82;
+bunny.x+=bunny.vx;bunny.x=Math.max(25,Math.min(W-60,bunny.x));
+bunny.vy+=.5;bunny.y+=bunny.vy;
+if(bunny.y>400){bunny.y=400;bunny.vy=0}
+if(keys.jump&&bunny.y>=399){bunny.vy=-11;beep(420,.1)}
+if(Math.random()<.025)bunnyObjects.push({x:Math.random()*850+50,y:-30,speed:2+Math.random()*2,type:Math.random()<.72?"heart":"cloud"});
+bunnyObjects.forEach(o=>{
+o.y+=o.speed;
+if(Math.abs(o.x-bunny.x)<40&&Math.abs(o.y-bunny.y)<45){
+if(o.type==="heart"){score+=10;burst(o.x,o.y,"💗",10);sparkleSound()}
+else{score=Math.max(0,score-5);burst(o.x,o.y,"☁️",7);beep(180,.2,"triangle")}
+o.y=700;
+}
+});
+bunnyObjects=bunnyObjects.filter(o=>o.y<570);
+updateParticles();updateHUD("🐰 Bunny's Heart Hunt","⏳ "+Math.ceil(time)+"s");
+}
+function drawBunny(){
+background();rect(0,445,W,95,"#9cc59e");
+for(let i=0;i<22;i++){ctx.font="20px Arial";ctx.fillText(i%2?"🌼":"🌷",i*48,460+(i%3)*18)}
+bunnyObjects.forEach(o=>{ctx.font="35px Arial";ctx.fillText(o.type==="heart"?"💗":"☁️",o.x,o.y)});
+ctx.font="65px Arial";ctx.fillText("🐰",bunny.x,bunny.y+15);drawParticles();
+}
+
+// LITTLE STAR VALLEY
+let valley={x:100,y:390,vx:0,vy:0,ground:420,camera:0,onGround:false};
+let platforms=[],valleyItems=[],valleyDistance=0;
+function startValley(){
+mode="valley";playing=true;paused=false;score=0;elapsed=0;valleyDistance=0;
+valley={x:100,y:390,vx:0,vy:0,ground:420,camera:0,onGround:false};
+platforms=[
+{x:0,y:440,w:420,h:100},{x:500,y:390,w:180,h:150},{x:760,y:340,w:210,h:200},
+{x:1080,y:410,w:220,h:130},{x:1400,y:350,w:230,h:190},{x:1750,y:420,w:400,h:120},
+{x:2220,y:370,w:250,h:170},{x:2600,y:430,w:500,h:110}
+];
+valleyItems=[
+{x:260,y:370,type:"star",got:false},{x:570,y:320,type:"flower",got:false},
+{x:850,y:270,type:"star",got:false},{x:1160,y:340,type:"flower",got:false},
+{x:1500,y:280,type:"star",got:false},{x:1880,y:350,type:"flower",got:false},
+{x:2320,y:300,type:"star",got:false},{x:2750,y:360,type:"flower",got:false}
+];
+particles=[];show(null);updateHUD("🌷 Little Star Valley","✨ Explore the valley");
+document.getElementById("hint").textContent="Move with ◀ ▶ and jump over the gaps!";
+}
+function updateValley(dt){
+elapsed+=dt;
+if(keys.left)valley.vx=-4;else if(keys.right)valley.vx=4;else valley.vx*=.8;
+valley.x+=valley.vx;valley.vy+=.55;valley.y+=valley.vy;valley.onGround=false;
+for(const p of platforms){
+if(valley.x+35>p.x&&valley.x<p.x+p.w&&valley.y+45>=p.y&&valley.y+45<=p.y+20&&valley.vy>=0){
+valley.y=p.y-45;valley.vy=0;valley.onGround=true;
+}
+}
+if(keys.jump&&valley.onGround){valley.vy=-12;valley.onGround=false;beep(480,.1)}
+valley.camera=Math.max(0,valley.x-300);valleyDistance=Math.max(valleyDistance,valley.x);
+valleyItems.forEach(item=>{
+if(!item.got&&Math.abs(item.x-valley.x)<45&&Math.abs(item.y-valley.y)<55){
+item.got=true;score+=15;burst(item.x-valley.camera,item.y,"✨",12);sparkleSound();
+}
+});
+if(valley.y>600){endGame("OOPS!","You fell into a little valley gap. You collected "+score+" points!");return}
+if(valley.x>3000){score+=50;endGame("VALLEY COMPLETE!","You explored the whole valley and collected "+score+" points! 🌷");return}
+updateParticles();updateHUD("🌷 Little Star Valley","⭐ "+score+" points");
+}
+function drawValley(){
+background(true);ctx.save();ctx.translate(-valley.camera,0);
+platforms.forEach(p=>{
+rect(p.x,p.y,p.w,p.h,"#8fbd9b");rect(p.x,p.y,p.w,12,"#b4d5a8");
+for(let i=0;i<p.w;i+=35){ctx.font="18px Arial";ctx.fillText("🌼",p.x+i,p.y+8)}
+});
+valleyItems.forEach(item=>{if(!item.got){ctx.font="30px Arial";ctx.fillText(item.type==="star"?"⭐":"🌸",item.x,item.y)}});
+ctx.font="55px Arial";ctx.fillText("🐱",valley.x,valley.y+40);
+ctx.restore();drawParticles();
+}
+
+// STAR MEMORY MATCH
+const memorySymbols=["🌸","⭐","🐰","🍓","🌙","🦋","🍀","💗"];
+let memoryCards=[],memoryFirst=null,memorySecond=null,memoryLock=false;
+let memoryMoves=0,memoryMatches=0,memoryFlipDelay=0,memoryBest=Infinity;
+function startMemory(){
+mode="memory";playing=true;paused=false;score=0;memoryMoves=0;memoryMatches=0;
+memoryFirst=null;memorySecond=null;memoryLock=false;memoryFlipDelay=0;particles=[];
+let deck=[...memorySymbols,...memorySymbols];
+for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+memoryCards=deck.map((symbol,index)=>({symbol,index,flipped:false,matched:false}));
+show(null);updateHUD("🧠 Star Memory Match","Pairs: 0 / 8");
+document.getElementById("hint").textContent="Tap or click two cards to find matching pairs.";
+}
+function flipMemoryCard(index){
+if(mode!=="memory"||!playing||memoryLock)return;
+const card=memoryCards[index];if(!card||card.flipped||card.matched)return;
+card.flipped=true;beep(500,.07);
+if(memoryFirst===null){memoryFirst=index;return}
+memorySecond=index;memoryMoves++;memoryLock=true;
+if(memoryCards[memoryFirst].symbol===memoryCards[memorySecond].symbol){
+memoryCards[memoryFirst].matched=true;memoryCards[memorySecond].matched=true;
+memoryMatches++;score+=100;sparkleSound();burst(480,260,"✨",15);
+memoryFirst=null;memorySecond=null;memoryLock=false;
+updateHUD("🧠 Star Memory Match","Pairs: "+memoryMatches+" / 8");
+if(memoryMatches===8){
+memoryBest=Math.min(memoryBest,memoryMoves);
+setTimeout(()=>endGame("PERFECT MATCH!","You found all 8 pairs in "+memoryMoves+" moves! Your score: "+score+" points. 💗"),450);
+}
+}else{
+updateHUD("🧠 Star Memory Match","Pairs: "+memoryMatches+" / 8");memoryFlipDelay=.85;
+}
+}
+function updateMemory(dt){
+elapsed+=dt;
+if(memoryFlipDelay>0){
+memoryFlipDelay-=dt;
+if(memoryFlipDelay<=0){
+memoryCards[memoryFirst].flipped=false;memoryCards[memorySecond].flipped=false;
+memoryFirst=null;memorySecond=null;memoryLock=false;
+}
+}
+updateParticles();
+}
+function drawMemory(){
+background(true);ctx.fillStyle="#fff8f5";ctx.fillRect(90,45,780,450);
+ctx.textAlign="center";ctx.fillStyle="#8c6ea9";ctx.font="bold 24px Nunito";
+ctx.fillText("Find all the matching pairs!",480,85);
+ctx.font="bold 16px Nunito";ctx.fillText("Moves: "+memoryMoves+"     Matches: "+memoryMatches+"/8",480,115);
+const cardW=145,cardH=145,gap=20,startX=160,startY=140;
+memoryCards.forEach((card,index)=>{
+const col=index%4,row=Math.floor(index/4),x=startX+col*(cardW+gap),y=startY+row*(cardH+gap);
+ctx.fillStyle=card.matched?"#c7e5cf":card.flipped?"#f7d7e8":"#b9a2dc";
+ctx.beginPath();ctx.roundRect(x,y,cardW,cardH,15);ctx.fill();
+ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();
+ctx.textAlign="center";ctx.font=card.flipped||card.matched?"54px Arial":"bold 42px Nunito";
+ctx.fillStyle="#fff";ctx.fillText(card.flipped||card.matched?card.symbol:"?",x+cardW/2,y+90);
+});
+ctx.textAlign="left";drawParticles();
+}
+function handleMemoryClick(x,y){
+const cardW=145,cardH=145,gap=20,startX=160,startY=140;
+if(x<startX||y<startY)return;
+const col=Math.floor((x-startX)/(cardW+gap)),row=Math.floor((y-startY)/(cardH+gap));
+if(col<0||col>3||row<0||row>1)return;
+const localX=(x-startX)%(cardW+gap),localY=(y-startY)%(cardH+gap);
+if(localX>cardW||localY>cardH)return;
+flipMemoryCard(row*4+col);
+}
+
+// BUBBLE POP PARTY
+let bubbles=[],bubbleTime=60,bubbleCombo=0,bubbleComboTimer=0,bubbleBest=0;
+function startBubbles(){
+mode="bubbles";playing=true;paused=false;score=0;elapsed=0;
+bubbleTime=60;bubbleCombo=0;bubbleComboTimer=0;bubbles=[];particles=[];
+for(let i=0;i<12;i++)bubbles.push(makeBubble());
+show(null);updateHUD("🫧 Bubble Pop Party","⏳ 60 seconds");
+document.getElementById("hint").textContent="Tap or click the bubbles before they float away!";
+}
+function makeBubble(){
+const colors=["#f5a8cf","#b9a6e8","#a6d8d1","#f7d98c","#b7c8f1"];
+const radius=18+Math.random()*22;
+return{x:radius+Math.random()*(W-radius*2),y:H+Math.random()*100,r:radius,
+speed:.8+Math.random()*1.5,drift:(Math.random()-.5)*.8,
+color:colors[Math.floor(Math.random()*colors.length)],wobble:Math.random()*Math.PI*2,
+points:Math.round((50-radius)*2)};
+}
+function updateBubbles(dt){
+elapsed+=dt;bubbleTime-=dt;bubbleComboTimer-=dt;
+if(bubbleComboTimer<=0)bubbleCombo=0;
+if(bubbleTime<=0){
+bubbleTime=0;bubbleBest=Math.max(bubbleBest,score);
+endGame("BUBBLE PARTY OVER!","You popped bubbles for "+score+" points! Best score: "+bubbleBest+" 🫧");return;
+}
+while(bubbles.length<13)bubbles.push(makeBubble());
+bubbles.forEach(b=>{b.y-=b.speed;b.x+=b.drift+Math.sin(elapsed*2+b.wobble)*.6});
+bubbles=bubbles.filter(b=>b.y>-60);
+updateParticles();updateHUD("🫧 Bubble Pop Party","⏳ "+Math.ceil(bubbleTime)+"s  |  🔥 Combo x"+bubbleCombo);
+}
+function drawBubbles(){
+background();
+bubbles.forEach(b=>{
+ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fillStyle=b.color+"aa";ctx.fill();
+ctx.lineWidth=4;ctx.strokeStyle="#ffffffcc";ctx.stroke();
+ctx.beginPath();ctx.arc(b.x-b.r*.3,b.y-b.r*.3,b.r*.18,0,Math.PI*2);ctx.fillStyle="#ffffff";ctx.fill();
+ctx.beginPath();ctx.arc(b.x+b.r*.3,b.y+b.r*.35,b.r*.08,0,Math.PI*2);ctx.fillStyle="#ffffff99";ctx.fill();
+});
+drawParticles();
+}
+function popBubble(x,y){
+if(mode!=="bubbles"||!playing)return;
+for(let i=bubbles.length-1;i>=0;i--){
+const b=bubbles[i];
+if(Math.hypot(x-b.x,y-b.y)<=b.r+8){
+bubbles.splice(i,1);bubbleCombo++;bubbleComboTimer=1.4;
+const gained=b.points*Math.min(bubbleCombo,5);score+=gained;
+burst(b.x,b.y,"🫧",12);beep(450+bubbleCombo*100,.09);
+updateHUD("🫧 Bubble Pop Party","⏳ "+Math.ceil(bubbleTime)+"s  |  🔥 Combo x"+bubbleCombo);
+return;
+}
+}
+}
+// ============================================
+// GAME FLOW
+// ============================================
+
+function endGame(title,message) {
+  playing=false;
+  paused=false;
+  resetControls();
+
+  document.getElementById("overTitle").textContent=title;
+  document.getElementById("overText").textContent=message;
+  show("over");
+}
+
+function restartCurrent() {
+  if(mode==="bunny") startBunny();
+  else if(mode==="valley") startValley();
+  else if(mode==="memory") startMemory();
+  else if(mode==="bubbles") startBubbles();
+}
+
+function goHome() {
+  mode="menu";
+  playing=false;
+  paused=false;
+  resetControls();
+  show("menu");
+  score=0;
+  updateHUD("🌷 Choose your adventure","💗 Have fun!");
+  document.getElementById("hint").textContent="Pick a game to begin your adventure ♡";
+}
+
+function pauseGame() {
+  if(!playing) return;
+  playing=false;
+  paused=true;
+  resetControls();
+  show("pause");
+}
+
+function resume() {
+  if(!paused) return;
+  paused=false;
+  playing=true;
+  show(null);
+}
+
+function update(dt) {
+  if(!playing) return;
+
+  if(mode==="bunny") updateBunny(dt);
+  else if(mode==="valley") updateValley(dt);
+  else if(mode==="memory") updateMemory(dt);
+  else if(mode==="bubbles") updateBubbles(dt);
+}
+
+function draw() {
+  if(mode==="bunny") drawBunny();
+  else if(mode==="valley") drawValley();
+  else if(mode==="memory") drawMemory();
+  else if(mode==="bubbles") drawBubbles();
+  else {
+    background();
+    ctx.font="80px Arial";
+    ctx.textAlign="center";
+    ctx.fillText("🌸 ✨ 🐰",480,280);
+    ctx.textAlign="left";
+  }
+}
+
+function loop(timestamp) {
+  const dt=Math.min((timestamp-lastTime)/1000||0,0.05);
+  lastTime=timestamp;
+
+  update(dt);
+  draw();
+
+  animation=requestAnimationFrame(loop);
+}
+
+cancelAnimationFrame(animation);
+animation=requestAnimationFrame(loop);
+
+// ============================================
+// KEYBOARD CONTROLS
+// ============================================
+
+window.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft" || e.key==="a" || e.key==="A") {
+    keys.left=true;
+    e.preventDefault();
+  }
+
+  if(e.key==="ArrowRight" || e.key==="d" || e.key==="D") {
+    keys.right=true;
+    e.preventDefault();
+  }
+
+  if(e.key==="ArrowUp" || e.key===" " || e.key==="w" || e.key==="W") {
+    keys.jump=true;
+    e.preventDefault();
+  }
+
+  if(e.key==="Escape" || e.key==="p" || e.key==="P") {
+    if(playing) pauseGame();
+    else if(paused) resume();
+  }
+});
+
+window.addEventListener("keyup",e=>{
+  if(e.key==="ArrowLeft" || e.key==="a" || e.key==="A") keys.left=false;
+  if(e.key==="ArrowRight" || e.key==="d" || e.key==="D") keys.right=false;
+  if(e.key==="ArrowUp" || e.key===" " || e.key==="w" || e.key==="W") keys.jump=false;
+});
+
+// ============================================
+// TOUCH / MOUSE BUTTON CONTROLS
+// ============================================
+
+function bindHoldButton(id,key) {
+  const el=document.getElementById(id);
+
+  el.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    keys[key]=true;
+    el.setPointerCapture(e.pointerId);
+  });
+
+  el.addEventListener("pointerup",e=>{
+    e.preventDefault();
+    keys[key]=false;
+  });
+
+  el.addEventListener("pointercancel",()=>{
+    keys[key]=false;
+  });
+
+  el.addEventListener("lostpointercapture",()=>{
+    keys[key]=false;
+  });
+}
+
+bindHoldButton("left","left");
+bindHoldButton("right","right");
+bindHoldButton("action","jump");
+
+// ============================================
+// CANVAS POINTER INPUT
+// ============================================
+
+function canvasPosition(e) {
+  const rect=canvas.getBoundingClientRect();
+  return {
+    x:(e.clientX-rect.left)*(W/rect.width),
+    y:(e.clientY-rect.top)*(H/rect.height)
+  };
+}
+
+canvas.addEventListener("pointerdown",e=>{
+  if(!playing) return;
+
+  const pos=canvasPosition(e);
+
+  if(mode==="memory") {
+    handleMemoryClick(pos.x,pos.y);
+  } else if(mode==="bubbles") {
+    popBubble(pos.x,pos.y);
+  }
+});
+
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+
+// ============================================
+// STARTUP
+// ============================================
+
+show("menu");
+updateHUD("🌷 Choose your adventure","💗 Have fun!");
+
+</script>
+</body>
+</html>
