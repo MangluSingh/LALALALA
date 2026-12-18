@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Little Star Arcade ♡</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;700;800&display=swap');
+
+:root {
+  --pink:#efa5c7;
+  --purple:#a88bd4;
+  --dark:#655477;
+  --cream:#fff8f5;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  min-height:100vh;
+  background:#e9dcf4;
+  font-family:Nunito,sans-serif;
+  color:var(--dark);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+}
+
+.shell {
+  width:min(1050px,100%);
+  background:var(--cream);
+  border:4px solid white;
+  border-radius:22px;
+  padding:15px;
+  box-shadow:0 15px 45px #78638d33;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:5px 5px 15px;
+}
+
+.logo {
+  font-family:'Press Start 2P',monospace;
+  font-size:12px;
+  line-height:1.8;
+  color:#a47fc9;
+}
+
+.top-actions {
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+button {
+  font-family:Nunito,sans-serif;
+  font-weight:800;
+  cursor:pointer;
+  border:0;
+  border-radius:11px;
+  padding:11px 16px;
+  color:white;
+  background:#e99abd;
+  transition:.2s;
+  touch-action:manipulation;
+}
+
+button:hover {
+  transform:translateY(-2px);
+  filter:brightness(.96);
+}
+
+button:active {transform:scale(.96)}
+
+.purple {background:#a48ed2}
+.small {font-size:12px;padding:9px 12px}
+
+.game-area {
+  position:relative;
+  overflow:hidden;
+  border:4px solid white;
+  border-radius:15px;
+  background:#c5b3ec;
+}
+
+canvas {
+  display:block;
+  width:100%;
+  height:auto;
+  image-rendering:pixelated;
+  touch-action:none;
+}
+
+.overlay {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:14px;
+  background:#483c686f;
+  backdrop-filter:blur(5px);
+  z-index:5;
+}
+
+.hidden {display:none!important}
+
+.panel {
+  width:min(440px,100%);
+  max-height:95%;
+  overflow:auto;
+  padding:23px;
+  text-align:center;
+  background:#fff9f5;
+  border:4px solid white;
+  border-radius:19px;
+  box-shadow:0 10px 30px #41325344;
+  animation:pop .3s ease;
+}
+
+.panel h2 {
+  font-family:'Press Start 2P',monospace;
+  font-size:16px;
+  line-height:1.9;
+  color:#b77daf;
+  margin:8px 0 12px;
+}
+
+.panel p {
+  font-size:14px;
+  line-height:1.8;
+  margin-bottom:16px;
+}
+
+.emoji {
+  font-size:45px;
+  margin:8px;
+}
+
+.game-choice {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  text-align:left;
+  background:#f8e5f0;
+  color:#775c88;
+  padding:12px;
+  margin:9px 0;
+  border:2px solid transparent;
+}
+
+.game-choice:hover {
+  background:#f4d9e9;
+  border-color:white;
+}
+
+.game-choice .picture {
+  font-size:35px;
+  min-width:48px;
+  text-align:center;
+}
+
+.game-choice strong {display:block;font-size:15px}
+.game-choice small {font-size:11px;font-weight:700}
+
+.hud {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:10px 4px;
+  font-weight:800;
+  font-size:13px;
+}
+
+.hud span {
+  color:#c46d9e;
+}
+
+.controls {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:12px 4px 3px;
+}
+
+.control-group {display:flex;gap:10px}
+
+.control {
+  width:58px;
+  height:48px;
+  font-size:22px;
+  background:#e9dcf5;
+  color:#8669ae;
+  padding:0;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+.jump {
+  background:#e99abd;
+  color:white;
+  width:85px;
+  font-size:15px;
+}
+
+.hint {
+  font-size:11px;
+  color:#a28aab;
+  text-align:center;
+  padding:10px 0 2px;
+}
+
+@keyframes pop {
+  from{transform:scale(.85);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+
+@media(max-width:600px) {
+  body {padding:4px;align-items:flex-start}
+  .shell {padding:9px;border-radius:14px}
+  .logo {font-size:10px}
+  .panel {padding:15px}
+  .panel h2 {font-size:13px}
+  .controls {padding-top:9px}
+  .control {width:62px;height:52px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="shell">
+
+<header>
+  <div class="logo">LITTLE STAR<br>ARCADE ♡</div>
+
+  <div class="top-actions">
+    <button class="small purple" id="soundBtn" onclick="toggleSound()">🔊 SOUND</button>
+    <button class="small" onclick="goHome()">⌂ MENU</button>
+  </div>
+</header>
+
+<div class="hud" id="hud">
+  <div id="gameName">🌷 Choose your adventure</div>
+  <div id="scoreDisplay">⭐ <span id="score">0</span></div>
+  <div id="extraDisplay">💗 Have fun!</div>
+</div>
+
+<div class="game-area">
+
+<canvas id="game" width="960" height="540"></canvas>
+
+<!-- MAIN MENU -->
+<div class="overlay" id="menu">
+  <div class="panel">
+    <div class="emoji">🌸✨🐰</div>
+    <h2>WELCOME TO<br>STAR ARCADE</h2>
+    <p>
+      A tiny collection of happy little adventures.
+      Pick whichever world you want to explore....
+      <br><br>
+      <b>Made with lots and lotsss of loveee. ♡</b>
+    </p>
+
+    <button class="game-choice" onclick="startBunny()">
+      <div class="picture">🐰</div>
+      <div>
+        <strong>01. BUNNY'S HEART HUNT</strong>
+        <small>Catch hearts, collect stars and...... dodgee clouds!!!</small>
+      </div>
+      <span>→</span>
+    </button>
+
+    <button class="game-choice" onclick="startValley()">
+      <div class="picture">🌷</div>
+      <div>
+        <strong>02. LITTLE STAR VALLEY</strong>
+        <small>Jump through a magical pixel-art world!</small>
+      </div>
+      <span>→</span>
+    </button>
+
+    <button class="game-choice" onclick="startMemory()">
+      <div class="picture">🧠</div>
+      <div>
+        <strong>03. STAR MEMORY MATCH</strong>
+        <small>Flip cards, find all 8 matching pairs and beat your move record!</small>
+      </div>
+      <span>→</span>
+    </button>
+
+    <button class="game-choice" onclick="startBubbles()">
+      <div class="picture">🫧</div>
+      <div>
+        <strong>04. BUBBLE POP PARTY</strong>
+        <small>Pop floating bubbles, chase combos and reach a new high score!</small>
+      </div>
+      <span>→</span>
+    </button>
+
+    <p style="font-size:11px;margin-top:12px">
+      💗💗💗 Choose whichever game u like.. 💗💗💗
+    </p>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div class="overlay hidden" id="pause">
+  <div class="panel">
+    <div class="emoji">☁️</div>
+    <h2>TAKE A BREAK</h2>
+    <p>Your adventure will be waiting for you.</p>
+    <button onclick="resume()">CONTINUE ♡</button>
+    <br><br>
+    <button class="purple" onclick="goHome()">BACK TO MENU</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="overlay hidden" id="over">
+  <div class="panel">
+    <div class="emoji">🌸</div>
+    <h2 id="overTitle">NICE TRY!</h2>
+    <p id="overText"></p>
+    <button onclick="restartCurrent()">PLAY AGAIN ↻</button>
+    <br><br>
+    <button class="purple" onclick="goHome()">GAME MENU</button>
+  </div>
+</div>
+
+<!-- FINAL SURPRISE -->
+<div class="overlay hidden" id="gift">
+  <div class="panel">
+    <div class="emoji">💌🌙</div>
+    <h2>A LITTLE GIFT</h2>
+    <p>
+      Hey, you.
+      <br><br>
+      I made this tiny corner of the internet
+      just so you could have something fun
+      to play whenever you wanted....
+      <br><br>
+      I just wanted to do something special for you today. 
+      <br><br>
+      Story only was not the only thing that made my mind to settle down soo here we goooo...
+      <br><br>
+      I hope this made you smile...
+      <br><br>
+      <b>yeahahahahaha. ♡</b>
+    </p>
+    <button onclick="goHome()">BACK TO ARCADE ✨</button>
+  </div>
+</div>
+
+</div>
+
+<div class="controls" id="controls">
+  <div class="control-group">
+    <button class="control" id="left">◀</button>
+    <button class="control" id="right">▶</button>
+  </div>
+  <button class="control jump" id="action">JUMP ↑</button>
+</div>
+
+<div class="hint" id="hint">
+  Pick a game to begin your adventure ♡
+</div>
+
+</div>
+
+<script>
+
+// ============================================
+// CORE
+// ============================================
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const W = 960, H = 540;
+
+let mode = "menu";
+let playing = false;
+let paused = false;
+let sound = true;
+let audio = null;
+
+let score = 0;
+let time = 45;
+let elapsed = 0;
+let lastTime = 0;
+let animation = 0;
+let timer = null;
+
+const keys = {left:false,right:false,jump:false};
+
+let objects = [];
+let particles = [];
+let clouds = [];
+
+function show(id) {
+  document.querySelectorAll(".overlay").forEach(e =>
+    e.classList.add("hidden")
+  );
+  if(id) document.getElementById(id).classList.remove("hidden");
+}
+
+function updateHUD(name, extra) {
+  document.getElementById("gameName").textContent = name;
+  document.getElementById("score").textContent = score;
+  document.getElementById("extraDisplay").textContent = extra;
+}
+
+function toggleSound() {
+  sound = !sound;
+  document.getElementById("soundBtn").textContent =
+    sound ? "🔊 SOUND" : "🔇 SOUND";
+  if(sound) initSound();
+}
+
+function initSound() {
+  if(!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  if(audio.state === "suspended") audio.resume();
+}
+
+function beep(freq=600,duration=.12,type="sine",volume=.06) {
+  if(!sound || !audio) return;
+
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+
+  osc.type=type;
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(volume,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start();
+  osc.stop(audio.currentTime+duration);
+}
+
+function sparkleSound() {
+  beep(660,.12);
+  setTimeout(()=>beep(880,.15),80);
+}
+
+function resetControls() {
+  keys.left=false;
+  keys.right=false;
+  keys.jump=false;
+}
+
+// ============================================
+// BACKGROUND
+// ============================================
+
+function background(night=false) {
+
+  let g=ctx.createLinearGradient(0,0,0,H);
+
+  if(night) {
+    g.addColorStop(0,"#7775b2");
+    g.addColorStop(1,"#d7b6dc");
+  } else {
+    g.addColorStop(0,"#b4b5e7");
+    g.addColorStop(1,"#f8cce0");
+  }
+
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,W,H);
+
+  // Sun
+  ctx.fillStyle="#fff0c4";
+  ctx.beginPath();
+  ctx.arc(770,110,48,0,Math.PI*2);
+  ctx.fill();
+
+  // Mountains
+  for(let i=0;i<8;i++) {
+    ctx.fillStyle=night?"#8a80b4":"#a69ac9";
+    ctx.beginPath();
+    ctx.moveTo(i*170-70,450);
+    ctx.lineTo(i*170+40,250+(i%3)*35);
+    ctx.lineTo(i*170+160,450);
+    ctx.fill();
+  }
+
+  // Clouds
+  for(let i=0;i<9;i++) {
+    drawCloud((i*135+elapsed*9)%1100-60,80+(i%4)*65,.8);
+  }
+
+  // Hills
+  ctx.fillStyle=night?"#aa91c4":"#a8c7a8";
+  ctx.beginPath();
+  ctx.ellipse(200,495,300,100,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(800,500,350,100,0,0,Math.PI*2);
+  ctx.fill();
+
+}
+
+function drawCloud(x,y,s=1) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(s,s);
+  ctx.fillStyle="#fff7fb";
+  ctx.fillRect(-25,0,55,17);
+  ctx.fillRect(-15,-12,35,18);
+  ctx.fillRect(10,-6,28,15);
+  ctx.restore();
+}
+
+function rect(x,y,w,h,c) {
+  ctx.fillStyle=c;
+  ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+}
+
+// ============================================
+// PARTICLES
+// ============================================
+
+function burst(x,y,symbol="✨",amount=9) {
+  for(let i=0;i<amount;i++) {
+    particles.push({
+      x,y,
+      vx:(Math.random()-.5)*200,
+      vy:-Math.random()*180,
+      life:1,
+      symbol
+    });
+  }
+}
+
+function updateParticles(dt) {
+  particles.forEach(p=>{
+    p.x+=p.vx*dt;
+    p.y+=p.vy*dt;
+    p.vy+=180*dt;
+    p.life-=dt*1.2;
+  });
+  particles=particles.filter(p=>p.life>0);
+}
+
+function drawParticles() {
+  particles.forEach(p=>{
+    ctx.globalAlpha=Math.max(0,p.life);
+    ctx.font="20px Arial";
+    ctx.fillText(p.symbol,p.x,p.y);
+  });
+  ctx.globalAlpha=1;
+}
+
+// ============================================
+// GAME 1: BUNNY'S HEART HUNT
+// ============================================
+
+let bunny = {x:450,y:440,w:70,h:58};
+let bunnyScore = 0;
+let bunnyCombo = 0;
+let bunnyTime = 45;
+
+function drawBunny(x,y) {
+
+  // Basket
+  rect(x-31,y+35,65,22,"#d78bab");
+  rect(x-26,y+39,55,13,"#f0b2ce");
+  rect(x-28,y+34,60,4,"#bd789e");
+
+  // Bunny ears
+  rect(x-15,y-13,13,28,"#fff7f2");
+  rect(x+7,y-13,13,28,"#fff7f2");
+  rect(x-12,y-8,7,19,"#efa8c4");
+  rect(x+10,y-8,7,19,"#efa8c4");
+
+  // Head
+  rect(x-24,y+3,49,39,"#fff7f2");
+  rect(x-29,y+12,8,17,"#fff7f2");
+  rect(x+23,y+12,8,17,"#fff7f2");
+
+  // Face
+  rect(x-13,y+16,4,5,"#655477");
+  rect(x+9,y+16,4,5,"#655477");
+  rect(x-17,y+24,7,4,"#f0a2bd");
+  rect(x+11,y+24,7,4,"#f0a2bd");
+  rect(x-3,y+24,7,4,"#e98cae");
+  rect(x-1,y+28,4,3,"#d879a1");
+
+}
+
+function spawnBunnyObject() {
+
+  let r=Math.random();
+  let type=r<.57?"heart":r<.82?"star":"cloud";
+
+  objects.push({
+    x:35+Math.random()*(W-70),
+    y:-35,
+    speed:150+Math.random()*130,
+    type,
+    size:30,
+    phase:Math.random()*6
+  });
+
+}
+
+function drawBunnyObjects() {
+
+  objects.forEach(o=>{
+    let bob=Math.sin(elapsed*4+o.phase)*3;
+    ctx.font="32px Arial";
+    ctx.textAlign="center";
+    ctx.fillText(
+      o.type==="heart"?"💗":o.type==="star"?"⭐":"☁️",
+      o.x,o.y+bob
+    );
+  });
+
+}
+
+function startBunny() {
+
+  initSound();
+  mode="bunny";
+  playing=true;
+  paused=false;
+  score=0;
+  bunnyScore=0;
+  bunnyCombo=0;
+  bunnyTime=45;
+  elapsed=0;
+  bunny.x=W/2;
+  objects=[];
+  particles=[];
+
+  document.getElementById("action").textContent="PAUSE";
+  document.getElementById("hint").textContent=
+    "Drag your finger or use the buttons to move the bunny!";
+
+  updateHUD("🐰 BUNNY'S HEART HUNT","⏳ 45 seconds");
+  show(null);
+  resetControls();
+
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    if(!playing || mode!=="bunny")return;
+    bunnyTime--;
+    updateHUD("🐰 BUNNY'S HEART HUNT","⏳ "+bunnyTime+" seconds");
+    if(bunnyTime<=0) finishBunny();
+  },1000);
+
+  lastTime=performance.now();
+  cancelAnimationFrame(animation);
+  animation=requestAnimationFrame(loop);
+
+}
+
+function updateBunny(dt) {
+
+  if(keys.left) bunny.x-=440*dt;
+  if(keys.right) bunny.x+=440*dt;
+
+  bunny.x=Math.max(40,Math.min(W-40,bunny.x));
+
+  if(Math.random()<dt*1.7) spawnBunnyObject();
+
+  objects.forEach(o=>{
+    o.y+=o.speed*dt;
+
+    if(o.y>390 && o.y<490 &&
+       Math.abs(o.x-bunny.x)<48) {
+
+      if(o.type==="heart") {
+        score+=1;
+        bunnyCombo++;
+        burst(o.x,o.y,"💗");
+        sparkleSound();
+      }
+
+      if(o.type==="star") {
+        score+=3;
+        bunnyCombo++;
+        burst(o.x,o.y,"✨",13);
+        sparkleSound();
+      }
+
+      if(o.type==="cloud") {
+        score=Math.max(0,score-2);
+        bunnyCombo=0;
+        burst(o.x,o.y,"💨");
+        beep(180,.2,"triangle");
+      }
+
+      o.remove=true;
+      updateHUD("🐰 BUNNY'S HEART HUNT","⏳ "+bunnyTime+" seconds");
+    }
+
+    if(o.y>570)o.remove=true;
+  });
+
+  objects=objects.filter(o=>!o.remove);
+
+}
+
+function renderBunny() {
+
+  background();
+
+  // Ground
+  rect(0,480,W,60,"#9cbd91");
+  rect(0,480,W,8,"#c4d9a9");
+
+  // Flowers
+  for(let i=0;i<30;i++) {
+    let x=i*37+10;
+    rect(x,466,3,15,"#648d68");
+    rect(x-4,462,5,5,i%2?"#f5a9cb":"#fff1bd");
+    rect(x+2,462,5,5,i%2?"#f5a9cb":"#fff1bd");
+  }
+
+  // Clouds
+  drawBunnyObjects();
+  drawBunny(bunny.x,bunny.y);
+  drawParticles();
+
+}
+
+// ============================================
+// GAME 2: LITTLE STAR VALLEY
+// ============================================
+
+let camera=0;
+let lives=3;
+let area=1;
+
+let player={
+  x:65,y:350,vx:0,vy:0,
+  w:30,h:39,ground:false,
+  jumps:0,invincible:0
+};
+
+const platforms=[
+  [0,455,470,100],[540,455,280,100],
+  [890,455,420,100],[1380,455,300,100],
+  [1740,455,410,100],[2220,455,660,100],
+  [220,360,100,20],[390,305,110,20],
+  [590,355,100,20],[735,295,110,20],
+  [970,350,100,20],[1120,290,120,20],
+  [1420,350,100,20],[1560,285,110,20],
+  [1850,350,110,20],[2020,290,100,20],
+  [2290,350,110,20],[2460,290,110,20]
+];
+
+let valleyStars=[];
+let enemies=[];
+
+function generateValley() {
+
+  valleyStars=[];
+  enemies=[];
+  particles=[];
+
+  [
+    [150,405],[265,315],[425,260],[615,310],[770,250],
+    [960,405],[1000,305],[1170,245],[1250,400],
+    [1450,305],[1590,240],[1660,405],
+    [1850,305],[2050,245],[2350,305]
+  ].forEach((p,i)=>{
+    valleyStars.push({
+      x:p[0],y:p[1],
+      collected:false,
+      phase:Math.random()*6
+    });
+  });
+
+  [670,1080,1510,1940,2550].forEach((x,i)=>{
+    enemies.push({
+      x,start:x-45,end:x+45,
+      y:420,dir:i%2?1:-1,
+      speed:50+i*8
+    });
+  });
+
+}
+
+function drawPlatformWorld() {
+
+  background(camera>1850);
+
+  // Parallax hills
+  for(let i=0;i<8;i++) {
+    let x=i*190-camera*.4;
+    ctx.fillStyle="#a9c4a5";
+    ctx.beginPath();
+    ctx.arc(x,490,110,Math.PI,0);
+    ctx.fill();
+  }
+
+  platforms.forEach(p=>{
+    let x=p[0]-camera;
+    if(x+p[2]<0||x>W)return;
+
+    rect(x,p[1],p[2],p[3],"#8a719a");
+    rect(x,p[1],p[2],9,"#a9c58d");
+    rect(x,p[1]+9,p[2],5,"#b8d99d");
+
+    for(let i=15;i<p[2];i+=42) {
+      rect(x+i,p[1]+35,6,5,"#705d83");
+    }
+  });
+
+  valleyStars.forEach(s=>{
+    if(s.collected)return;
+    let x=s.x-camera;
+    let y=s.y+Math.sin(elapsed*3+s.phase)*7;
+    if(x<-30||x>W+30)return;
+
+    ctx.font="25px Arial";
+    ctx.textAlign="center";
+    ctx.fillText("⭐",x,y);
+  });
+
+  enemies.forEach(e=>{
+    if(e.x-camera<-40||e.x-camera>W+40)return;
+    drawCloud(e.x-camera,e.y+Math.sin(elapsed*4)*4,.8);
+    ctx.fillStyle="#665475";
+    ctx.fillRect(e.x-camera-8,e.y+3,3,4);
+    ctx.fillRect(e.x-camera+5,e.y+3,3,4);
+  });
+
+  // Goal arch
+  let gx=2760-camera;
+  rect(gx,350,12,100,"#b08ab9");
+  rect(gx+43,350,12,100,"#b08ab9");
+  rect(gx,338,55,14,"#e7b2d4");
+  rect(gx+17,365,22,50,"#c9b3e5");
+  ctx.font="23px Arial";
+  ctx.fillText("✨",gx+15,399);
+
+  drawPlayer();
+
+}
+
+function drawPlayer() {
+
+  let x=player.x-camera,y=player.y;
+  let bob=player.ground&&Math.abs(player.vx)>10?
+    Math.sin(elapsed*17)*2:0;
+  y+=bob;
+
+  ctx.save();
+
+  if(player.invincible>0 && Math.floor(elapsed*15)%2===0) {
+    ctx.globalAlpha=.35;
+  }
+
+  rect(x+5,y+1,8,15,"#9b78c7");
+  rect(x+18,y+1,8,15,"#9b78c7");
+  rect(x+7,y+4,4,8,"#f5b2cf");
+  rect(x+20,y+4,4,8,"#f5b2cf");
+
+  rect(x+3,y+13,26,22,"#b995df");
+  rect(x+7,y+10,18,23,"#c9a8ed");
+
+  rect(x+9,y+17,3,4,"#57466f");
+  rect(x+21,y+17,3,4,"#57466f");
+  rect(x+5,y+23,5,3,"#ef9cbb");
+  rect(x+23,y+23,5,3,"#ef9cbb");
+  rect(x+14,y+26,5,2,"#7d547d");
+
+  let step=player.ground&&Math.abs(player.vx)>10?
+    Math.sin(elapsed*17)*3:0;
+
+  rect(x+5,y+33+step,9,6,"#8d6bbd");
+  rect(x+19,y+33-step,9,6,"#8d6bbd");
+  rect(x+9,y+13,14,3,"#ffabc9");
+
+  ctx.restore();
+
+}
+
+function overlaps(a,b) {
+  return a.x<b.x+b.w && a.x+a.w>b.x &&
+         a.y<b.y+b.h && a.y+a.h>b.y;
+}
+
+function valleyJump() {
+
+  if(player.jumps>=2)return;
+
+  player.vy=player.jumps===0?-570:-485;
+  player.ground=false;
+  player.jumps++;
+  beep(320,.12,"square",.035);
+  burst(player.x+15,player.y+35,"✨",5);
+
+}
+
+function updateValley(dt) {
+
+  let dir=(keys.right?1:0)-(keys.left?1:0);
+  player.vx=dir*260;
+  player.x+=player.vx*dt;
+  player.x=Math.max(0,Math.min(2850,player.x));
+
+  let oldY=player.y;
+  player.vy+=1450*dt;
+  player.y+=player.vy*dt;
+  player.ground=false;
+
+  platforms.forEach(p=>{
+    let r={x:p[0],y:p[1],w:p[2],h:p[3]};
+    if(!overlaps(player,r))return;
+
+    if(player.vy>0 && oldY+player.h<=r.y+8) {
+      player.y=r.y-player.h;
+      player.vy=0;
+      player.ground=true;
+      player.jumps=0;
+    }
+    else if(player.vy<0 && oldY>=r.y+r.h-5) {
+      player.y=r.y+r.h;
+      player.vy=0;
+    }
+  });
+
+  if(player.invincible>0)player.invincible-=dt;
+
+  enemies.forEach(e=>{
+    e.x+=e.dir*e.speed*dt;
+    if(e.x<e.start||e.x>e.end)e.dir*=-1;
+
+    let box={x:e.x-20,y:e.y-10,w:40,h:25};
+
+    if(overlaps(player,box)&&player.invincible<=0) {
+      if(player.vy>80&&player.y+player.h<e.y+20) {
+        e.x=-500;
+        player.vy=-300;
+        burst(e.x-camera,e.y,"☁️",8);
+      } else {
+        loseValleyLife();
+      }
+    }
+  });
+
+  valleyStars.forEach(s=>{
+    if(s.collected)return;
+
+    if(Math.hypot(player.x+15-s.x,player.y+18-s.y)<29) {
+      s.collected=true;
+      score++;
+      sparkleSound();
+      burst(s.x-camera,s.y,"✨",12);
+    }
+  });
+
+  if(player.y>H+100)loseValleyLife();
+
+  camera=Math.max(0,Math.min(1920,player.x-W*.38));
+
+  area=player.x>=1920?3:player.x>=960?2:1;
+
+  updateHUD("🌷 LITTLE STAR VALLEY","AREA "+area+"/3");
+
+  if(overlaps(player,{x:2760,y:350,w:55,h:105})) {
+    finishValley();
+  }
+
+}
+
+function loseValleyLife() {
+
+  if(player.invincible>0)return;
+
+  lives--;
+  beep(180,.25,"sawtooth",.04);
+
+  if(lives<=0) {
+    playing=false;
+    clearInterval(timer);
+    document.getElementById("overTitle").textContent="OH NO! 🌸";
+    document.getElementById("overText").textContent=
+      "Your adventure isn't over forever. Give it another try!";
+    show("over");
+    return;
+  }
+
+  let cp=area===1?60:area===2?950:1810;
+
+  player.x=cp;
+  player.y=350;
+  player.vx=0;
+  player.vy=0;
+  player.jumps=0;
+  player.invincible=2;
+
+}
+
+function startValley() {
+
+  initSound();
+  mode="valley";
+  playing=true;
+  paused=false;
+  score=0;
+  lives=3;
+  area=1;
+  camera=0;
+  elapsed=0;
+
+  player.x=65;
+  player.y=350;
+  player.vx=0;
+  player.vy=0;
+  player.jumps=0;
+  player.ground=false;
+  player.invincible=0;
+
+  resetControls();
+  generateValley();
+
+  document.getElementById("action").textContent="JUMP ↑";
+  document.getElementById("hint").textContent=
+    "Use arrows or buttons to move. Jump twice to double-jump!";
+
+  updateHUD("🌷 LITTLE STAR VALLEY","❤️ 3 lives");
+  show(null);
+
+  lastTime=performance.now();
+  cancelAnimationFrame(animation);
+  animation=requestAnimationFrame(loop);
+
+}
+
+function finishValley() {
+
+  playing=false;
+  clearInterval(timer);
+  beep(523,.3);
+  setTimeout(()=>beep(659,.3),160);
+  setTimeout(()=>beep(784,.4),320);
+
+  document.getElementById("overTitle").textContent="YOU MADE IT! 💗";
+  document.getElementById("overText").innerHTML=
+    "You found your way through Star Valley! ✨<br><br>"+
+    "You collected "+score+" stars.<br><br>"+
+    "But there's something even better waiting for you...";
+
+  document.getElementById("over").classList.remove("hidden");
+
+  // Change replay button into gift button for the winning screen.
+  document.querySelector("#over button").textContent="OPEN YOUR GIFT 💌";
+  document.querySelector("#over button").onclick=()=>show("gift");
+
+}
+
+
+// ============================================
+// GAME 3: STAR MEMORY MATCH
+// ============================================
+
+const memoryFaces = ["🌙","🍓","🐸","🦋","🍒","🐱","🌈","🍰"];
+let memoryCards = [];
+let memoryFirst = -1;
+let memorySecond = -1;
+let memoryLockedUntil = 0;
+let memoryMoves = 0;
+let memoryMatches = 0;
+
+function startMemory() {
+  initSound();
+  mode = "memory";
+  playing = true;
+  paused = false;
+  score = 0;
+  elapsed = 0;
+  memoryMoves = 0;
+  memoryMatches = 0;
+  memoryFirst = -1;
+  memorySecond = -1;
+  memoryLockedUntil = 0;
+  const deck = [...memoryFaces, ...memoryFaces]
+    .map((face, i) => ({face, id:i, open:false, matched:false}));
+  for (let i=deck.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  memoryCards = deck;
+  particles = [];
+  objects = [];
+  resetControls();
+  document.getElementById("action").textContent = "FLIP";
+  document.getElementById("hint").textContent =
+    "Tap or click two cards to find matching pairs. Remember where each picture is!";
+  updateHUD("🧠 STAR MEMORY MATCH", "0 / 8 pairs");
+  show(null);
+  lastTime = performance.now();
+  cancelAnimationFrame(animation);
+  animation = requestAnimationFrame(loop);
+}
+
+function memoryCardAt(x,y) {
+  const left = 205, top = 78, cw = 125, ch = 88, gapX = 16, gapY = 18;
+  const col = Math.floor((x-left)/(cw+gapX));
+  const row = Math.floor((y-top)/(ch+gapY));
+  if(col<0||col>3||row<0||row>3)return -1;
+  const bx=left+col*(cw+gapX), by=top+row*(ch+gapY);
+  if(x>bx+cw||y>by+ch)return -1;
+  return row*4+col;
+}
+
+function flipMemoryCard(index) {
+  if(!playing || mode!=="memory" || index<0)return;
+  if(elapsed<memoryLockedUntil)return;
+  const card=memoryCards[index];
+  if(!card || card.open || card.matched)return;
+  card.open=true;
+  sparkleSound();
+  if(memoryFirst===-1) {
+    memoryFirst=index;
+    return;
+  }
+  memorySecond=index;
+  memoryMoves++;
+  const a=memoryCards[memoryFirst], b=memoryCards[memorySecond];
+  if(a.face===b.face) {
+    a.matched=b.matched=true;
+    memoryMatches++;
+    score+=10;
+    burst(480,270,"✨",14);
+    memoryFirst=memorySecond=-1;
+    updateHUD("🧠 STAR MEMORY MATCH", memoryMatches+" / 8 pairs · "+memoryMoves+" moves");
+    if(memoryMatches===8)finishMemory();
+  } else {
+    memoryLockedUntil=elapsed+0.85;
+  }
+}
+
+function updateMemory() {
+  if(memorySecond!==-1 && elapsed>=memoryLockedUntil) {
+    memoryCards[memoryFirst].open=false;
+    memoryCards[memorySecond].open=false;
+    memoryFirst=memorySecond=-1;
+  }
+}
+
+function renderMemory() {
+  background(true);
+  ctx.textAlign="center";
+  ctx.font="17px Nunito, sans-serif";
+  ctx.fillStyle="#fff8ff";
+  ctx.fillText("FIND ALL THE MATCHING PAIRS",480,42);
+  const left=205, top=78, cw=125, ch=88, gapX=16, gapY=18;
+  memoryCards.forEach((card,i)=>{
+    const col=i%4,row=Math.floor(i/4);
+    const x=left+col*(cw+gapX),y=top+row*(ch+gapY);
+    ctx.save();
+    ctx.shadowColor="#58436d44";
+    ctx.shadowBlur=8;
+    ctx.fillStyle=card.matched?"#d7efcf":card.open?"#fff8f5":"#a88bd4";
+    ctx.beginPath();
+    ctx.roundRect(x,y,cw,ch,13);
+    ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.strokeStyle="#fff";
+    ctx.lineWidth=4;
+    ctx.stroke();
+    ctx.font=card.open||card.matched?"37px Arial":"30px Arial";
+    ctx.fillStyle="#765c8b";
+    ctx.fillText(card.open||card.matched?card.face:"✦",x+cw/2,y+56);
+    if(card.matched) {
+      ctx.font="12px Nunito, sans-serif";
+      ctx.fillStyle="#648b66";
+      ctx.fillText("MATCH!",x+cw/2,y+77);
+    }
+    ctx.restore();
+  });
+  ctx.font="15px Nunito, sans-serif";
+  ctx.fillStyle="#fff8ff";
+  ctx.fillText("MOVES: "+memoryMoves+"     MATCHES: "+memoryMatches+"/8",480,518);
+}
+
+function finishMemory() {
+  playing=false;
+  document.getElementById("overTitle").textContent="PERFECT MATCH! 🧠✨";
+  document.getElementById("overText").textContent=
+    "You found all 8 pairs in "+memoryMoves+" moves. Final score: "+score+"!";
+  const btn=document.querySelector("#over button");
+  btn.textContent="PLAY AGAIN ↻";
+  btn.onclick=restartCurrent;
+  show("over");
+}
+
+// ============================================
+// GAME 4: BUBBLE POP PARTY
+// ============================================
+
+let bubbleTime=60;
+let bubbleCombo=0;
+let bubbleBestCombo=0;
+let bubbleSpawn=0;
+
+function spawnBubble() {
+  const radius=19+Math.random()*27;
+  objects.push({
+    x:45+Math.random()*(W-90),
+    y:H+radius,
+    r:radius,
+    vy:75+Math.random()*105,
+    vx:(Math.random()-.5)*35,
+    hue:Math.floor(Math.random()*360),
+    wobble:Math.random()*6
+  });
+}
+
+function startBubbles() {
+  initSound();
+  mode="bubbles";
+  playing=true;
+  paused=false;
+  score=0;
+  elapsed=0;
+  bubbleTime=60;
+  bubbleCombo=0;
+  bubbleBestCombo=0;
+  bubbleSpawn=0;
+  objects=[];
+  particles=[];
+  resetControls();
+  document.getElementById("action").textContent="POP!";
+  document.getElementById("hint").textContent=
+    "Tap or click the bubbles before they float away. Quick pops build your combo!";
+  updateHUD("🫧 BUBBLE POP PARTY","⏳ 60 seconds");
+  show(null);
+  lastTime=performance.now();
+  cancelAnimationFrame(animation);
+  animation=requestAnimationFrame(loop);
+}
+
+function updateBubbles(dt) {
+  bubbleTime=Math.max(0,60-elapsed);
+  bubbleSpawn-=dt;
+  if(bubbleSpawn<=0) {
+    spawnBubble();
+    bubbleSpawn=Math.max(.22,.62-elapsed*.004);
+  }
+  objects.forEach(b=>{
+    b.y-=b.vy*dt;
+    b.x+=b.vx*dt+Math.sin(elapsed*3+b.wobble)*13*dt;
+  });
+  objects=objects.filter(b=>b.y>-b.r-10);
+  updateHUD("🫧 BUBBLE POP PARTY",
+    "⏳ "+Math.ceil(bubbleTime)+"s · 🔥 combo "+bubbleCombo);
+  if(bubbleTime<=0)finishBubbles();
+}
+
+function popBubbleAt(x,y) {
+  if(!playing||mode!=="bubbles")return;
+  let hit=-1;
+  for(let i=objects.length-1;i>=0;i--) {
+    const b=objects[i];
+    if(Math.hypot(x-b.x,y-b.y)<b.r+7){hit=i;break;}
+  }
+  if(hit<0) {
+    bubbleCombo=0;
+    return;
+  }
+  const b=objects.splice(hit,1)[0];
+  bubbleCombo++;
+  bubbleBestCombo=Math.max(bubbleBestCombo,bubbleCombo);
+  const points=Math.round(5+b.r/5)+Math.min(15,bubbleCombo*2);
+  score+=points;
+  burst(b.x,b.y,"🫧",Math.min(18,7+Math.floor(bubbleCombo/2)));
+  beep(420+bubbleCombo*35,.09,"sine",.045);
+  updateHUD("🫧 BUBBLE POP PARTY",
+    "⏳ "+Math.ceil(bubbleTime)+"s · 🔥 combo "+bubbleCombo);
+}
+
+function renderBubbles() {
+  background(true);
+  // Soft underwater glow and seabed.
+  const glow=ctx.createRadialGradient(480,270,20,480,270,500);
+  glow.addColorStop(0,"#f6d5ef55");
+  glow.addColorStop(1,"#7466a000");
+  ctx.fillStyle=glow;
+  ctx.fillRect(0,0,W,H);
+  rect(0,505,W,35,"#a6c7bb");
+  for(let i=0;i<objects.length;i++) {
+    const b=objects[i];
+    ctx.save();
+    ctx.shadowColor="rgba(255,255,255,.65)";
+    ctx.shadowBlur=15;
+    const g=ctx.createRadialGradient(b.x-b.r*.35,b.y-b.r*.4,2,b.x,b.y,b.r);
+    g.addColorStop(0,"rgba(255,255,255,.9)");
+    g.addColorStop(.25,`hsla(${b.hue},85%,85%,.72)`);
+    g.addColorStop(1,`hsla(${b.hue},70%,65%,.35)`);
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.9)";
+    ctx.lineWidth=3;
+    ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.9)";
+    ctx.beginPath();
+    ctx.arc(b.x-b.r*.32,b.y-b.r*.35,Math.max(3,b.r*.13),0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.textAlign="center";
+  ctx.font="18px Nunito, sans-serif";
+  ctx.fillStyle="#fff8ff";
+  ctx.fillText("POP AS MANY AS YOU CAN!",480,42);
+  drawParticles();
+}
+
+function finishBubbles() {
+  playing=false;
+  document.getElementById("overTitle").textContent="BUBBLE CHAMPION! 🫧";
+  document.getElementById("overText").textContent=
+    "You scored "+score+" points and reached a best combo of "+bubbleBestCombo+"!";
+  const btn=document.querySelector("#over button");
+  btn.textContent="PLAY AGAIN ↻";
+  btn.onclick=restartCurrent;
+  show("over");
+}
+
+
+// ============================================
+// GAME LOOP
+// ============================================
+
+let jumpPressed=false;
+
+function update(dt) {
+
+  elapsed+=dt;
+
+  if(mode==="bunny") {
+    updateBunny(dt);
+  }
+
+  if(mode==="valley") {
+    if(keys.jump&&!jumpPressed)valleyJump();
+    jumpPressed=keys.jump;
+    updateValley(dt);
+  }
+  if(mode==="memory") updateMemory();
+  if(mode==="bubbles") updateBubbles(dt);
+
+  updateParticles(dt);
+
+}
+
+function render() {
+
+  if(mode==="bunny")renderBunny();
+  if(mode==="valley")drawPlatformWorld();
+  if(mode==="memory")renderMemory();
+  if(mode==="bubbles")renderBubbles();
+
+}
+
+function loop(timestamp) {
+
+  if(!playing)return;
+
+  let dt=Math.min((timestamp-lastTime)/1000,.035);
+  lastTime=timestamp;
+
+  update(dt);
+  render();
+
+  animation=requestAnimationFrame(loop);
+
+}
+
+// ============================================
+// BUNNY GAME ENDING
+// ============================================
+
+function finishBunny() {
+
+  playing=false;
+  clearInterval(timer);
+
+  document.getElementById("overTitle").textContent="ADORABLE WORK! 💗";
+  document.getElementById("overText").innerHTML=
+    "You collected "+score+" points!<br><br>"+
+    "Yuupiieeeeee.. The bunnyyy Wonnn...<br><br>"+
+    "But, waittttttt...... there's a little surprise waiting for you.";
+
+  document.querySelector("#over button").textContent="OPEN YOUR GIFT 💌";
+  document.querySelector("#over button").onclick=()=>show("gift");
+
+  show("over");
+
+}
+
+// ============================================
+// MENU / RESTART / PAUSE
+// ============================================
+
+function goHome() {
+
+  playing=false;
+  paused=false;
+
+  clearInterval(timer);
+  cancelAnimationFrame(animation);
+
+  mode="menu";
+  resetControls();
+
+  score=0;
+  camera=0;
+
+  document.getElementById("action").textContent="JUMP ↑";
+  document.getElementById("hint").textContent=
+    "Pick a game to begin your adventure ♡";
+
+  updateHUD("🌷 Choose your adventure","💗 Have fun!");
+  show("menu");
+
+  renderMenu();
+
+}
+
+function renderMenu() {
+  background();
+  ctx.font="70px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("🌷",480,300);
+  ctx.font="40px Arial";
+  ctx.fillText("🐰  ✨  💗",480,385);
+}
+
+function restartCurrent() {
+  if(mode==="bunny")startBunny();
+  if(mode==="valley")startValley();
+  if(mode==="memory")startMemory();
+  if(mode==="bubbles")startBubbles();
+}
+
+function pause() {
+
+  if(!playing)return;
+
+  playing=false;
+  paused=true;
+  resetControls();
+  clearInterval(timer);
+  show("pause");
+
+}
+
+function resume() {
+
+  if(!paused)return;
+
+  paused=false;
+  playing=true;
+
+  if(mode==="bunny") {
+    timer=setInterval(()=>{
+      if(!playing)return;
+      bunnyTime--;
+      updateHUD("🐰 BUNNY'S HEART HUNT","⏳ "+bunnyTime+" seconds");
+      if(bunnyTime<=0)finishBunny();
+    },1000);
+  }
+
+  lastTime=performance.now();
+  show(null);
+  animation=requestAnimationFrame(loop);
+
+}
+
+// ============================================
+// KEYBOARD
+// ============================================
+
+document.addEventListener("keydown",e=>{
+
+  if(["ArrowLeft","ArrowRight","ArrowUp"," "].includes(e.key))e.preventDefault();
+
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true;
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true;
+
+  if(e.key===" "||e.key==="ArrowUp"||e.key.toLowerCase()==="w") {
+    keys.jump=true;
+  }
+
+  if(e.key==="Escape"&&playing)pause();
+
+});
+
+document.addEventListener("keyup",e=>{
+
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false;
+  if(e.key===" "||e.key==="ArrowUp"||e.key.toLowerCase()==="w")keys.jump=false;
+
+});
+
+// ============================================
+// MOBILE CONTROLS
+// ============================================
+
+function bindControl(id,key) {
+
+  const el=document.getElementById(id);
+
+  el.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+
+    if(!playing)return;
+
+    el.setPointerCapture(e.pointerId);
+
+    if(mode==="bunny"&&(key==="left"||key==="right")) {
+      keys[key]=true;
+    } else {
+      keys[key]=true;
+    }
+  });
+
+  function release(e) {
+    if(e)e.preventDefault();
+    keys[key]=false;
+  }
+
+  el.addEventListener("pointerup",release);
+  el.addEventListener("pointercancel",release);
+  el.addEventListener("lostpointercapture",release);
+
+}
+
+bindControl("left","left");
+bindControl("right","right");
+
+document.getElementById("action").addEventListener("pointerdown",e=>{
+  e.preventDefault();
+
+  if(!playing)return;
+
+  if(mode==="valley") {
+    keys.jump=true;
+  } else if(mode==="bunny") {
+    pause();
+  }
+});
+
+function releaseAction() {
+  keys.jump=false;
+}
+
+document.getElementById("action").addEventListener("pointerup",releaseAction);
+document.getElementById("action").addEventListener("pointercancel",releaseAction);
+document.getElementById("action").addEventListener("lostpointercapture",releaseAction);
+
+// Touch dragging for bunny
+canvas.addEventListener("pointerdown",e=>{
+  if(!playing)return;
+  if(mode==="bunny") moveBunnyPointer(e);
+  const r=canvas.getBoundingClientRect();
+  const x=(e.clientX-r.left)*(W/r.width);
+  const y=(e.clientY-r.top)*(H/r.height);
+  if(mode==="memory") flipMemoryCard(memoryCardAt(x,y));
+  if(mode==="bubbles") popBubbleAt(x,y);
+});
+
+canvas.addEventListener("pointermove",e=>{
+  if(mode!=="bunny"||!playing)return;
+  if(e.buttons===1||e.pointerType==="touch")moveBunnyPointer(e);
+});
+
+function moveBunnyPointer(e) {
+
+  const r=canvas.getBoundingClientRect();
+  bunny.x=(e.clientX-r.left)*(W/r.width);
+  bunny.x=Math.max(40,Math.min(W-40,bunny.x));
+
+}
+
+// ============================================
+// START
+// ============================================
+
+renderMenu();
+
+</script>
+
+</body>
+</html>
